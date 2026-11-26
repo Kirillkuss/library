@@ -12,7 +12,7 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_DB=lib
     volumes:
-      # init db and fuctions
-      - ./src/main/resources/db/init_db.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./src/main/resources/db/backup/library.backup:/library.backup
+      - ./src/main/resources/db/backup/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
     ports:
       - ${POSTGRES_PORT:-5436}:5432

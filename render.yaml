@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: library
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: library_db 
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: library_db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: library_db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: library_db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: library_db
+          property: password
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: redislib
+          property: connectionString
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: none
