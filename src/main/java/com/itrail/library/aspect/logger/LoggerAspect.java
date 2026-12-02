@@ -3,7 +3,6 @@ package com.itrail.library.aspect.logger;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.NoSuchElementException;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -36,9 +35,9 @@ public class LoggerAspect {
     @Around( value = "@annotation(com.itrail.library.aspect.logger.ExecuteMethodLog )")
     public Object executeMethodLog(  ProceedingJoinPoint proceedingJoinPoint )  throws Throwable{
         StopWatch stopWatch = new StopWatch();
-                  stopWatch.start();
-                  stopWatch.stop();
+                  stopWatch.start();   
         Object proceed = proceedingJoinPoint.proceed();
+                  stopWatch.stop();
         MethodSignature methodSignature = ( MethodSignature ) proceedingJoinPoint.getSignature();
         log.info( new StringBuilder().append("Method name: ").append( methodSignature.getMethod().getName() ).append(", ")
                                      .append( "Execution time: " + stopWatch.getTotalTimeMillis() + " ms")
@@ -57,7 +56,6 @@ public class LoggerAspect {
         MethodSignature methodSignature = (MethodSignature) proceedingJoinPoint.getSignature();
         String methodName               = methodSignature.getMethod().getName();
         String className                = proceedingJoinPoint.getTarget().getClass().getSimpleName();
-        Object[] args                   = proceedingJoinPoint.getArgs();
         String uri = request.getRequestURI();
 
         Object proceed;
@@ -97,23 +95,30 @@ public class LoggerAspect {
             
             throw ex;
         } finally {
-
-            uri = URLDecoder.decode(uri, StandardCharsets.UTF_8.name());   
-            logEntryRepository.save( LogEntry.builder()
-                                             .serverTime (LocalDateTime.now())
-                                             .level( status.equals("ERROR") ? "ERROR" : "INFO")
-                                             .logger( className + "." + methodName )
-                                             .message( "REST")
-                                             .exception( errorMessage )
-                                             .username( user != null ? user.getLogin() : null)
-                                             .requestMethod( request.getMethod() )
-                                             .requestUri( uri )
-                                             .responseStatus( response.getStatus() )
-                                             .executeTime(stopWatch.getTotalTimeMillis())
-                                             .sessionId( session.getId() )
-                                             .build() );
+            if ( stopWatch.isRunning() ) {
+                stopWatch.stop();
+            }
+            // запись журнала не должна перекрывать бизнес-исключение
+            try {
+                uri = URLDecoder.decode(uri, StandardCharsets.UTF_8.name());
+                logEntryRepository.save( LogEntry.builder()
+                                                 .serverTime (LocalDateTime.now())
+                                                 .level( status.equals("ERROR") ? "ERROR" : "INFO")
+                                                 .logger( className + "." + methodName )
+                                                 .message( "REST")
+                                                 .exception( errorMessage )
+                                                 .username( user != null ? user.getLogin() : null)
+                                                 .requestMethod( request.getMethod() )
+                                                 .requestUri( uri )
+                                                 .responseStatus( responseStatus )
+                                                 .executeTime(stopWatch.getTotalTimeMillis())
+                                                 .sessionId( session.getId() )
+                                                 .build() );
+            } catch ( Exception logEx ) {
+                log.error("Failed to persist log entry for {}.{}", className, methodName, logEx );
+            }
         }
-        log.info(" [Controller Log] Method: {} | Time: {} ms | Args: {} | Status: {} ", methodName, stopWatch.getTotalTimeMillis(), Arrays.toString(args), response.getStatus() );             
+        log.info(" [Controller Log] Method: {} | Time: {} ms | Status: {} ", methodName, stopWatch.getTotalTimeMillis(), responseStatus );             
         return proceed;
     }
 }

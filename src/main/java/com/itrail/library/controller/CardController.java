@@ -12,29 +12,29 @@ import com.itrail.library.response.BaseResponse;
 import com.itrail.library.response.CardInfoResponse;
 import com.itrail.library.response.CardResponseLazy;
 import com.itrail.library.rest.ICardController;
-import com.itrail.library.service.СardService;
+import com.itrail.library.service.CardService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
 public class CardController implements ICardController {
     
-    private final СardService сardService;
+    private final CardService cardService;
 
     @TrackMetrics(layer = "controller")
     @ExecuteEndpointLog
     @Override
     public ResponseEntity<BaseResponse<CardInfoResponse>> getFullInfoCardAndRecord( CardFilterRequest cardFilterRequest) {
-        return new ResponseEntity<> ( сardService.getFullInfoCardAndRecord( cardFilterRequest.user(), 
-                                                                            cardFilterRequest.page(), 
-                                                                            cardFilterRequest.size()), HttpStatus.OK );
+        return new ResponseEntity<> ( cardService.getFullInfoCardAndRecord( cardFilterRequest.user(), 
+                                                                             cardFilterRequest.page(), 
+                                                                             cardFilterRequest.size()), HttpStatus.OK );
     }
 
     @TrackMetrics(layer = "controller")
     @ExecuteEndpointLog
     @Override
     public ResponseEntity<List<CardResponseLazy>> getLazyCards(int page, int size) {
-         return new ResponseEntity<> ( сardService.getLazyCard(page, size), HttpStatus.OK );
+         return new ResponseEntity<> ( cardService.getLazyCard(page, size), HttpStatus.OK );
     }
 
     

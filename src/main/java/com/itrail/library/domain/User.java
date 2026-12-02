@@ -25,8 +25,8 @@ import lombok.ToString;
 @Table(name = "lib_users")
 @Getter
 @Setter
-@ToString
-@EqualsAndHashCode
+@ToString(exclude = {"password", "secret"})
+@EqualsAndHashCode(exclude = {"password", "secret"})
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder

@@ -59,7 +59,6 @@ public class CardRecordService {
      * @return CardRecord
      */
     @TrackMetrics(layer = "service")
-    @Transactional
     private BaseResponse<CardRecord> saveRecord( Long bookNumber, Long idCard ){
         Optional<Book> book = bookRepository.findBookByNumber( bookNumber );
         BaseResponse response = validateSaveRecord( book, idCard );

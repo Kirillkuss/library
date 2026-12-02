@@ -23,6 +23,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 
 @RequestMapping( value = "users")
@@ -41,7 +42,7 @@ public interface IUserController {
 
     @PostMapping(value = "/create")
     @Operation( description = "Добавление пользователя", summary = "Добавление пользователя")
-    public ResponseEntity<BaseResponse<UserResponse>> createUser( @RequestBody CreateUserRequest createUserRequest ) ;
+    public ResponseEntity<BaseResponse<UserResponse>> createUser( @RequestBody @Valid CreateUserRequest createUserRequest ) ;
 
     @GetMapping(value = "/sessions")
     @Operation( description = "Сессии", summary = "Сессии")

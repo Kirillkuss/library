@@ -20,16 +20,16 @@ public class GoogleAuthenticationService {
 
     private static final String ISSUER = "library";
 
+    private final GoogleAuthenticator gAuth = new GoogleAuthenticator(new GoogleAuthenticatorConfig.GoogleAuthenticatorConfigBuilder().build());
+
     // Generate a new TOTP key
     public String generateKey() {
-        GoogleAuthenticator gAuth = new GoogleAuthenticator();
         final GoogleAuthenticatorKey key = gAuth.createCredentials();
         return key.getKey();
     }
 
     // Validate the TOTP code
     public boolean isValid(String secret, int code) {
-        GoogleAuthenticator gAuth = new GoogleAuthenticator( new GoogleAuthenticatorConfig.GoogleAuthenticatorConfigBuilder().build());
         return gAuth.authorize(secret, code);
     }
 

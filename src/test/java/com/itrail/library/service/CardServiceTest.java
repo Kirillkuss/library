@@ -1,7 +1,6 @@
 package com.itrail.library.service;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -39,17 +38,17 @@ import io.qameta.allure.Epic;
 import io.qameta.allure.Owner;
 
 @Owner(value = "Barysevich K. A.")
-@Epic(value = "Тестирование сервиса - СardService")
-@DisplayName("Тестирование сервиса - СardService")
+@Epic(value = "Тестирование сервиса - CardService")
+@DisplayName("Тестирование сервиса - CardService")
 @ExtendWith(MockitoExtension.class)
-public class СardServiceTest {
+public class CardServiceTest {
 
     @Mock private CardRepository cardRepository;
     @Mock private UserRepository userRepository;
     @Mock private CardRecordRepository cardRecordRepository;
     @Mock private BookRepository bookRepository;
 
-    @InjectMocks private СardService сardService;
+    @InjectMocks private CardService cardService;
 
     public final String TYPE     = "application/json";
     public final String rezult   = "Результат: ";
@@ -61,7 +60,7 @@ public class СardServiceTest {
         Allure.parameter( "idUser", idUser);
         Mockito.when( userRepository.findById( idUser )).thenReturn( Optional.of( new User() ) );
         Mockito.when( cardRepository.findByUser( idUser )).thenReturn( Optional.empty() );
-        BaseResponse<Card> result = сardService.saveCard( idUser );
+        BaseResponse<Card> result = cardService.saveCard( idUser );
         Allure.addAttachment( rezult, TYPE, result.toString() );
     }
 
@@ -76,7 +75,7 @@ public class СardServiceTest {
         Mockito.when( cardRecordRepository.findRecordsCurrent( card.getId(), PageRequest.of(page - 1, size))).thenReturn(cardRecords);
         Mockito.when( bookRepository.findById( 1L )).thenReturn( Optional.of( new Book() ));
         Mockito.when( bookRepository.findById( 3L )).thenReturn( Optional.of( new Book() ));;
-        BaseResponse<CardInfoResponse> result = сardService.getFullInfoCardAndRecord( user, page, size );
+        BaseResponse<CardInfoResponse> result = cardService.getFullInfoCardAndRecord( user, page, size );
         Allure.addAttachment( rezult, TYPE, result.toString() );
     }
 
@@ -88,7 +87,7 @@ public class СardServiceTest {
                                    new Card(2L, LocalDateTime.now(), LocalDateTime.now(), null, false, new User()));
         Page<Card> pageCard = new PageImpl<>( card );
         Mockito.when( cardRepository.findAll( PageRequest.of( page - 1, size ))).thenReturn( pageCard );
-        List<CardResponseLazy> result = сardService.getLazyCard( page, size );
+        List<CardResponseLazy> result = cardService.getLazyCard( page, size );
         assertFalse( result.isEmpty() );
         Allure.addAttachment( rezult, TYPE, result.toString() );
     }
@@ -98,7 +97,7 @@ public class СardServiceTest {
     public void saveCardErrorUserTest(){
         Long idUser = 1L;
         Mockito.when( userRepository.findById( idUser )).thenReturn( Optional.empty() );
-        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> сardService.saveCard( idUser ));
+        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> cardService.saveCard( idUser ));
         Assertions.assertEquals("Нет такого пользователя!", exception.getMessage());
     }
 
@@ -108,7 +107,7 @@ public class СardServiceTest {
         Long idUser = 1L;
         Mockito.when( userRepository.findById( idUser )).thenReturn( Optional.of( new User()));
         Mockito.when( cardRepository.findByUser( idUser )).thenReturn( Optional.of( new Card() ));
-        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> сardService.saveCard( idUser ));
+        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> cardService.saveCard( idUser ));
         Assertions.assertEquals("У пользователя есть уже карта!", exception.getMessage());   
     }
 
@@ -116,7 +115,7 @@ public class СardServiceTest {
     @CsvSource({"login, 0, 10"})
     @DisplayName( "Получение информации о пользователе и его карте, с его записями - Ошибка: значение странице должно быть больше нуля")
     public void getFullInfoCardAndRecordErrorPageTest( String user, int page, int size ){
-        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> сardService.getFullInfoCardAndRecord( user, page, size ));
+        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> cardService.getFullInfoCardAndRecord( user, page, size ));
         Assertions.assertEquals("Значение страницы должно быть больше нуля!", exception.getMessage()); 
     }
 
@@ -124,7 +123,7 @@ public class СardServiceTest {
     @CsvSource({"login, 1, 0"})
     @DisplayName( "Получение информации о пользователе и его карте, с его записями Ошибка: значение размера страницы должно быть больше нуля")
     public void getFullInfoCardAndRecordErrorSizeTest( String user, int page, int size ){
-        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> сardService.getFullInfoCardAndRecord( user, page, size ));
+        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> cardService.getFullInfoCardAndRecord( user, page, size ));
         Assertions.assertEquals("Значение размера страницы должно быть больше нуля!", exception.getMessage()); 
     }
 
@@ -133,7 +132,7 @@ public class СardServiceTest {
     @DisplayName( "Получение информации о пользователе и его карте, с его записями Ошибка: карта пользователя не найдена")
     public void getFullInfoCardAndRecordErrorCardTest( String user, int page, int size ){
         Mockito.when( cardRepository.findCardByUser( user )).thenReturn( Optional.empty() );
-        NoSuchElementException exception = Assertions.assertThrows( NoSuchElementException.class, () -> сardService.getFullInfoCardAndRecord( user, page, size ));
+        NoSuchElementException exception = Assertions.assertThrows( NoSuchElementException.class, () -> cardService.getFullInfoCardAndRecord( user, page, size ));
         Assertions.assertEquals("По даному запросу ничего не найдено!", exception.getMessage()); 
     }
 
@@ -141,7 +140,7 @@ public class СardServiceTest {
     @CsvSource({"0, 10"})
     @DisplayName("Ленивая загрузка карт пользователей - Ошибка: неверная нумерация страницы")
     public void getLazyCardErrorPageTest( int page, int size ){
-        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> сardService.getLazyCard( page, size ));
+        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> cardService.getLazyCard( page, size ));
         Assertions.assertEquals("Значение страницы должно быть больше нуля!", exception.getMessage()); 
     }
 
@@ -149,7 +148,7 @@ public class СardServiceTest {
     @CsvSource({"1, 0"})
     @DisplayName("Ленивая загрузка карт пользователей - Ошибка: неверный размер страницы")
     public void getLazyCardErrorSizeTest( int page, int size ){
-        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> сardService.getLazyCard( page, size ));
+        IllegalArgumentException exception = Assertions.assertThrows( IllegalArgumentException.class, () -> cardService.getLazyCard( page, size ));
         Assertions.assertEquals("Значение размера страницы должно быть больше нуля!", exception.getMessage()); 
     }
 
